@@ -1,0 +1,6 @@
+whisperx==3.4.2
+python-dotenv==1.2.1
+torch==2.5.1
+torchaudio==2.5.1
+pyannote.audio==3.4.0
+python-docx==1.2.0
