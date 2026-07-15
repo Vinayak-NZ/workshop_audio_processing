@@ -31,9 +31,9 @@ TEST_MODE = False
 
 # Only used when TEST_MODE = True.
 TEST_BATCH = "batch_00"
-TEST_FILENAME = "romanian_test_transcript.csv"
+TEST_FILENAME = "greek_test_transcript.csv"
 
-DOCUMENT_LANGUAGE = "Romanian"
+DOCUMENT_LANGUAGE = "Greek"
 GENERATED_BY = "WhisperX"
 
 # If both the CSV and DOCX already exist, the DOCX is not overwritten.
@@ -199,7 +199,7 @@ def add_segment(
 
     transcript_label = document.add_paragraph()
     transcript_run = transcript_label.add_run(
-        "Romanian transcript — edit this paragraph"
+        "Greek transcript — edit this paragraph"
     )
     transcript_run.bold = True
     set_cell_or_paragraph_keep_with_next(
@@ -315,7 +315,7 @@ for file_index, input_csv in enumerate(
 
     try:
         # utf-8-sig supports CSVs with or without a BOM and
-        # helps preserve Romanian diacritics.
+        # helps preserve Greek diacritics.
         with open(
             input_csv,
             "r",
@@ -406,13 +406,13 @@ for file_index, input_csv in enumerate(
         instructions = document.add_paragraph()
         instructions.add_run(
             "Please listen to the corresponding audio and "
-            "correct only the Romanian transcript paragraph "
+            "correct only the Greek transcript paragraph "
             "under each segment. "
         )
         instructions.add_run(
             "Do not change the segment headings, timestamps, "
             "speaker labels, or the label "
-            "“Romanian transcript — edit this paragraph”, "
+            "“Greek transcript — edit this paragraph”, "
             "because these fields will be used to transfer "
             "the reviewed text back into CSV."
         ).bold = True

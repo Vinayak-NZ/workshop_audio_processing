@@ -38,7 +38,7 @@ if not HF_TOKEN:
 device = "cpu"
 batch_size = 4
 compute_type = "int8"
-language = "ro"
+language = "el"
 
 min_speakers = 1
 max_speakers = 8
@@ -54,7 +54,7 @@ TEST_MODE = False
 
 # Only used when TEST_MODE = True.
 TEST_BATCH = "batch_00"
-TEST_FILENAME = "romanian_test.wav"
+TEST_FILENAME = "greek_test.wav"
 
 TEST_FILE = INPUT_DIR / TEST_BATCH / TEST_FILENAME
 
