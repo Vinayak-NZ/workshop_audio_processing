@@ -54,7 +54,7 @@ TEST_MODE = False
 
 # Only used when TEST_MODE = True.
 TEST_BATCH = "batch_00"
-TEST_FILENAME = "greek_test.wav"
+TEST_FILENAME = "greek_test_02.wav"
 
 TEST_FILE = INPUT_DIR / TEST_BATCH / TEST_FILENAME
 

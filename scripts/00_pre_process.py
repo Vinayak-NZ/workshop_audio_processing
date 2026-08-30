@@ -22,9 +22,17 @@ FILES_PER_BATCH = 3
 AUDIO_EXTENSIONS = {
     ".m4a",
     ".mp3",
+    ".mp4",
+    ".mov",
     ".wav",
     ".aac",
     ".flac",
+}
+
+# Video-container formats that should use safer preprocessing.
+VIDEO_EXTENSIONS = {
+    ".mp4",
+    ".mov",
 }
 
 # --------------------------------------------------------
@@ -40,14 +48,22 @@ audio_files = sorted(
 )
 
 total_files = len(audio_files)
-total_batches = math.ceil(total_files / FILES_PER_BATCH) if total_files else 0
+total_batches = (
+    math.ceil(total_files / FILES_PER_BATCH)
+    if total_files
+    else 0
+)
 
 print(f"Found {total_files} source audio files.")
-print(f"Creating {total_batches} batches of up to {FILES_PER_BATCH} files.\n")
+print(
+    f"Creating {total_batches} batches of up to "
+    f"{FILES_PER_BATCH} files.\n"
+)
 
 if total_files == 0:
     raise FileNotFoundError(
-        f"No supported audio files were found directly inside:\n{INPUT_DIR}"
+        f"No supported audio files were found directly inside:\n"
+        f"{INPUT_DIR}"
     )
 
 # --------------------------------------------------------
@@ -79,33 +95,83 @@ for index, audio_file in enumerate(audio_files):
     )
 
     if output_file.exists():
-        print(f"✓ Skipping: {output_file.relative_to(PROJECT_ROOT)}")
+        print(
+            f"✓ Skipping: "
+            f"{output_file.relative_to(PROJECT_ROOT)}"
+        )
         skipped += 1
         continue
 
-    command = [
-        "ffmpeg",
-        "-y",
-        "-i",
-        str(audio_file),
+    file_extension = audio_file.suffix.lower()
 
-        # Convert to mono, 16 kHz WAV
-        "-ar",
-        "16000",
-        "-ac",
-        "1",
+    # ----------------------------------------------------
+    # MP4/MOV: extract audio without denoising or dynamic
+    # normalisation, as these filters caused fading in at
+    # least one video-derived recording.
+    # ----------------------------------------------------
 
-        # Speech-oriented filtering
-        "-af",
-        (
-            "highpass=f=80,"
-            "lowpass=f=8000,"
-            "afftdn,"
-            "dynaudnorm"
-        ),
+    if file_extension in VIDEO_EXTENSIONS:
+        print(
+            "  Video container detected: extracting audio "
+            "without denoising or dynamic normalisation."
+        )
 
-        str(output_file),
-    ]
+        command = [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(audio_file),
+
+            # Ignore any video stream.
+            "-vn",
+
+            # Use the first available audio stream.
+            "-map",
+            "0:a:0",
+
+            # Convert to mono, 16 kHz WAV.
+            "-ar",
+            "16000",
+            "-ac",
+            "1",
+
+            str(output_file),
+        ]
+
+    # ----------------------------------------------------
+    # Other audio files: use the original speech-oriented
+    # cleaning chain.
+    # ----------------------------------------------------
+
+    else:
+        print(
+            "  Audio file detected: applying speech-oriented "
+            "cleaning."
+        )
+
+        command = [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(audio_file),
+
+            # Convert to mono, 16 kHz WAV.
+            "-ar",
+            "16000",
+            "-ac",
+            "1",
+
+            # Speech-oriented filtering.
+            "-af",
+            (
+                "highpass=f=80,"
+                "lowpass=f=8000,"
+                "afftdn,"
+                "dynaudnorm"
+            ),
+
+            str(output_file),
+        ]
 
     try:
         subprocess.run(
@@ -116,14 +182,17 @@ for index, audio_file in enumerate(audio_files):
             text=True,
         )
 
-        print(f"✓ Saved: {output_file.relative_to(PROJECT_ROOT)}")
+        print(
+            f"✓ Saved: "
+            f"{output_file.relative_to(PROJECT_ROOT)}"
+        )
         successful += 1
 
     except subprocess.CalledProcessError as error:
         print(f"✗ Failed: {audio_file.name}")
 
         if error.stderr:
-            # Show only the last few FFmpeg lines rather than the entire log.
+            # Show only the final FFmpeg messages.
             error_lines = error.stderr.strip().splitlines()
             print("\n".join(error_lines[-8:]))
 
